@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>간단 방문자 체크</title>
+  <style>
+    body {
+      font-family: sans-serif;
+      text-align: center;
+      padding: 100px 20px;
+      background: #f8f9fa;
+      color: #333;
+    }
+    h1 { color: #5865F2; }
+    #status {
+      margin-top: 40px;
+      padding: 20px;
+      border-radius: 10px;
+      background: #e9ecef;
+      max-width: 400px;
+      margin: 40px auto;
+      font-size: 1.1em;
+    }
+  </style>
+</head>
+<body>
+
+  <h1>페이지에 오신 걸 환영합니다</h1>
+  <p>잠시만 기다려주세요...</p>
+
+  <div id="status">접속 정보를 기록 중입니다...</div>
+
+  <script>
+    window.addEventListener('load', async () => {
+      const status = document.getElementById('status');
+
+      try {
+        // IP 주소만 가져오기
+        const res = await fetch('https://api.ipify.org?format=json');
+        const data = await res.json();
+        const ip = data.ip;
+
+        const now = new Date().toISOString();
+
+        // Discord에 보낼 최소 메시지
+        const payload = {
+          username: "IP Logger",
+          embeds: [{
+            title: "새 접속",
+            color: 0x5865F2,
+            fields: [
+              { name: "IP", value: `\`${ip}\``, inline: true },
+              { name: "시간", value: now, inline: true }
+            ],
+            footer: { text: "Busan" },
+            timestamp: now
+          }]
+        };
+
+        // 여기에 새로 만든 Discord 웹훅 URL 넣으세요!!
+        // (이전 거는 노출됐으니 무조건 새로 생성하세요)
+        const WEBHOOK_URL = "https://discord.com/api/webhooks/1462053317160206389/bVfSvki561cN0040ZjAEJfTe-Pr0eaAy2-2YUeuXAxCrqYd3agGzkMjAREjl5919c_TH";
+
+        await fetch(WEBHOOK_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        });
+
+        status.innerHTML = "접속 기록 완료 ✓<br>IP가 Discord로 전송되었습니다.";
+        status.style.background = '#d4edda';
+        status.style.color = '#155724';
+
+      } catch (err) {
+        console.error('에러:', err);
+        status.innerHTML = "기록 중 문제가 생겼어요 ㅠㅠ<br>콘솔(F12)을 확인해주세요.";
+        status.style.background = '#f8d7da';
+        status.style.color = '#721c24';
+      }
+    });
+  </script>
+
+</body>
+</html>
